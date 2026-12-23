@@ -135,7 +135,7 @@ jobs:
               sudo apt update && sudo apt install -y musl-tools
             cargo-flags: "--features openssl-vendored"
 
-    steps: &build-steps
+    steps:
       - name: Run setup script
         if: ${{ matrix.setup }}
         run: ${{ matrix.setup }}
@@ -202,36 +202,6 @@ jobs:
         with:
           name: ${{ github.event.repository.name }}-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.extension }}
           path: target/${{ matrix.target }}/release/${{ github.event.repository.name }}${{ matrix.extension }}
-
-  build-macos:
-    name: ${{ matrix.os }}-${{ matrix.arch }}-release
-    runs-on: ${{ matrix.run_on }}
-    # macOS runners are scarce, so Apple builds only run when preparing a release.
-    if: github.event_name == 'release'
-
-    needs:
-      - version
-
-    strategy:
-      matrix:
-        include:
-          # Apple MacOS builds
-          - arch: amd64
-            run_on: macos-latest
-            os: darwin
-            target: x86_64-apple-darwin
-            extension: ""
-            setup: ""
-            cargo-flags: "--features openssl-vendored"
-          - arch: arm64
-            run_on: macos-latest
-            os: darwin
-            target: aarch64-apple-darwin
-            extension: ""
-            setup: ""
-            cargo-flags: "--features openssl-vendored"
-
-    steps: *build-steps
 
   docker-build:
     name: Docker Build
